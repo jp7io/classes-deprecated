@@ -196,8 +196,9 @@ class Jp7_Interadmin_Search
                     $regex = $this->regexDiacritics($regex);
                     $regex = str_replace('*', '[[:alnum:]]*', $regex);
                     //$match .= " + (" . reset($textColumns) . " REGEXP '(^|[^a-zA-Z])(" . $regex . ")([^a-zA-Z]|$)') * " . $weight;
-                    // [[:<:]] é igual \b - Início e fim de uma palavra
-                    $match .= ' + ('.reset($textColumns)." REGEXP '[[:<:]]".$regex."[[:>:]]') * ".$weight;
+                    // \b = limite de palavra (início e fim). Antes usava [[:<:]] / [[:>:]],
+                    // removidos no MySQL 8.0 (motor ICU) -> "Illegal argument to a regular expression".
+                    $match .= ' + ('.reset($textColumns)." REGEXP '\\\\b".$regex."\\\\b') * ".$weight;
                 }
             }
             //$match .= " + (CONCAT(" . implode(',', $textColumns) . ") LIKE '%" . addslashes($search) . "%') * 5";
